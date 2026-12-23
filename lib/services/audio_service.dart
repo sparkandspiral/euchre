@@ -47,7 +47,11 @@ class AudioService {
 
 class _SoundPool {
   _SoundPool({required int poolSize})
-      : _players = List.generate(poolSize, (_) => AudioPlayer());
+      // Low-latency players never report completion, so the default per-frame
+      // position updater would keep drawing frames for as long as the app runs
+      // after the first sound. Nothing here reads the position.
+      : _players = List.generate(
+            poolSize, (_) => AudioPlayer()..positionUpdater = null);
 
   final List<AudioPlayer> _players;
   int _nextIndex = 0;
